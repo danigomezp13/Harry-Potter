@@ -1,0 +1,4097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>El Mapa de Amanda</title>
+
+<style>
+
+/* =========================================================
+   VARIABLES
+========================================================= */
+
+:root {
+    --gold: #c9a95c;
+    --gold-light: #f2d98b;
+    --parchment: #d9bd82;
+    --parchment-light: #ead6a6;
+    --ink: #392613;
+
+    --house-primary: #7b1515;
+    --house-secondary: #d4af37;
+    --house-glow: rgba(212,175,55,.45);
+
+    --night-1: #08070a;
+    --night-2: #15101b;
+    --night-3: #251a28;
+}
+
+/* =========================================================
+   RESET
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background:
+        radial-gradient(
+            ellipse at top,
+            var(--night-3) 0%,
+            var(--night-2) 35%,
+            var(--night-1) 80%
+        );
+
+    color: #eee;
+    font-family: Georgia, "Times New Roman", serif;
+
+    overflow-x: hidden;
+
+    transition:
+        background 2s ease;
+}
+
+button {
+    font-family: inherit;
+}
+
+::selection {
+    background: rgba(201,169,92,.35);
+}
+
+/* =========================================================
+   INTRO
+========================================================= */
+
+#intro {
+    position: fixed;
+    inset: 0;
+
+    z-index: 10000;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #241b29 0%,
+            #0b080e 58%,
+            #020203 100%
+        );
+
+    transition:
+        opacity 1.5s ease,
+        visibility 1.5s ease;
+}
+
+#intro.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.intro-content {
+    width: min(850px, 90%);
+    text-align: center;
+
+    animation:
+        introBreathing 5s ease-in-out infinite;
+}
+
+.intro-small {
+    color: #bba46b;
+
+    text-transform: uppercase;
+    letter-spacing: 7px;
+
+    font-size: 11px;
+}
+
+.intro-title {
+    margin: 24px 0 8px;
+
+    font-size: clamp(48px, 9vw, 100px);
+
+    font-weight: normal;
+
+    letter-spacing: 8px;
+
+    color: #e6d298;
+
+    text-shadow:
+        0 2px 0 #6e5525,
+        0 0 15px rgba(201,169,92,.35),
+        0 0 45px rgba(201,169,92,.15);
+}
+
+.intro-line {
+    width: 220px;
+    height: 1px;
+
+    margin: 25px auto;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            var(--gold),
+            transparent
+        );
+}
+
+.intro-name {
+    font-size: clamp(26px, 5vw, 48px);
+
+    letter-spacing: 5px;
+
+    color: #f0e6cc;
+}
+
+.intro-description {
+    max-width: 600px;
+
+    margin: 28px auto 40px;
+
+    color: #aaa39a;
+
+    line-height: 1.9;
+
+    font-size: 16px;
+}
+
+.gold-button {
+    position: relative;
+
+    padding: 15px 32px;
+
+    border: 1px solid rgba(201,169,92,.65);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(90,65,31,.25),
+            rgba(20,14,10,.5)
+        );
+
+    color: #e8d49a;
+
+    letter-spacing: 3px;
+
+    cursor: pointer;
+
+    transition:
+        transform .4s ease,
+        box-shadow .4s ease,
+        border-color .4s ease;
+}
+
+.gold-button:hover {
+    transform: translateY(-3px);
+
+    border-color: var(--gold-light);
+
+    box-shadow:
+        0 0 30px rgba(201,169,92,.2);
+}
+
+@keyframes introBreathing {
+
+    0%,100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+/* =========================================================
+   CIELO
+========================================================= */
+
+#sky {
+    position: fixed;
+    inset: 0;
+
+    pointer-events: none;
+
+    z-index: 1;
+}
+
+.star {
+    position: absolute;
+
+    width: 2px;
+    height: 2px;
+
+    border-radius: 50%;
+
+    background: #fff;
+
+    box-shadow:
+        0 0 8px rgba(255,255,255,.8);
+
+    animation:
+        starPulse var(--duration) ease-in-out infinite alternate;
+}
+
+@keyframes starPulse {
+
+    from {
+        opacity: .15;
+        transform: scale(.5);
+    }
+
+    to {
+        opacity: .9;
+        transform: scale(1.4);
+    }
+}
+
+/* =========================================================
+   VELAS FLOTANTES
+========================================================= */
+
+#floatingCandles {
+    position: fixed;
+    inset: 0;
+
+    pointer-events: none;
+
+    z-index: 3;
+
+    overflow: hidden;
+}
+
+.candle {
+    position: absolute;
+
+    width: 13px;
+    height: 62px;
+
+    border-radius: 6px 6px 2px 2px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #777,
+            #dedede 25%,
+            #f5f5f5 50%,
+            #999 85%,
+            #d5d5d5
+        );
+
+    box-shadow:
+        inset 0 0 7px rgba(0,0,0,.35),
+        0 0 8px rgba(255,255,255,.08);
+
+    opacity: .55;
+
+    animation:
+        candleFloat var(--float) ease-in-out infinite,
+        candleSide var(--side) ease-in-out infinite alternate;
+}
+
+.candle-flame {
+    position: absolute;
+
+    left: 50%;
+    top: -23px;
+
+    width: 15px;
+    height: 24px;
+
+    transform: translateX(-50%);
+
+    border-radius:
+        50% 50% 50% 50% /
+        65% 65% 35% 35%;
+
+    background:
+        radial-gradient(
+            ellipse at center bottom,
+            #fff 0%,
+            #ffe99b 25%,
+            #ffb42d 52%,
+            transparent 73%
+        );
+
+    filter:
+        drop-shadow(0 0 7px #ffbf38);
+
+    animation:
+        flameMove .13s infinite alternate;
+}
+
+.candle-wick {
+    position: absolute;
+
+    left: 50%;
+    top: -4px;
+
+    width: 2px;
+    height: 8px;
+
+    transform: translateX(-50%);
+
+    background: #21180f;
+}
+
+@keyframes candleFloat {
+
+    0%,100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-25px);
+    }
+}
+
+@keyframes candleSide {
+
+    from {
+        margin-left: -8px;
+    }
+
+    to {
+        margin-left: 8px;
+    }
+}
+
+@keyframes flameMove {
+
+    from {
+        transform:
+            translateX(-50%)
+            rotate(-3deg)
+            scale(.88);
+    }
+
+    to {
+        transform:
+            translateX(-50%)
+            rotate(3deg)
+            scale(1.08);
+    }
+}
+
+/* =========================================================
+   POLVO DORADO
+========================================================= */
+
+#dust {
+    position: fixed;
+    inset: 0;
+
+    z-index: 4;
+
+    pointer-events: none;
+
+    overflow: hidden;
+}
+
+.dust-particle {
+    position: absolute;
+
+    width: 3px;
+    height: 3px;
+
+    border-radius: 50%;
+
+    background: #e3c56e;
+
+    box-shadow:
+        0 0 8px #e3c56e;
+
+    animation:
+        dustMove var(--duration) linear infinite;
+}
+
+@keyframes dustMove {
+
+    from {
+        transform:
+            translate3d(0,110vh,0)
+            scale(.2);
+
+        opacity: 0;
+    }
+
+    15% {
+        opacity: .8;
+    }
+
+    85% {
+        opacity: .6;
+    }
+
+    to {
+        transform:
+            translate3d(var(--x),-15vh,0)
+            scale(1);
+
+        opacity: 0;
+    }
+}
+
+/* =========================================================
+   CARTA / SOBRE
+========================================================= */
+
+#letterScene {
+    min-height: 100vh;
+
+    position: relative;
+    z-index: 5;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 100px 20px;
+}
+
+.envelope-wrapper {
+    width: min(600px, 92vw);
+
+    perspective: 1400px;
+}
+
+.envelope {
+    position: relative;
+
+    width: 100%;
+    height: 390px;
+
+    transform-style: preserve-3d;
+
+    transition:
+        transform 1s ease;
+}
+
+.envelope:hover {
+    transform:
+        rotateX(3deg)
+        rotateY(-2deg);
+}
+
+.envelope-base {
+    position: absolute;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at 20% 20%,
+            rgba(255,255,255,.18),
+            transparent 25%
+        ),
+        linear-gradient(
+            135deg,
+            #d4b273,
+            #b88d51 55%,
+            #8f6739
+        );
+
+    border:
+        7px solid #5e3c20;
+
+    box-shadow:
+        0 35px 70px rgba(0,0,0,.7),
+        inset 0 0 50px rgba(70,40,15,.35);
+}
+
+.envelope-base::after {
+    content: "";
+
+    position: absolute;
+
+    inset: 15px;
+
+    border:
+        1px solid rgba(67,39,16,.55);
+}
+
+.envelope-flap {
+    position: absolute;
+
+    z-index: 8;
+
+    left: 0;
+    top: 0;
+
+    width: 100%;
+    height: 58%;
+
+    background:
+        linear-gradient(
+            145deg,
+            #e0c189,
+            #bb8e4e
+        );
+
+    clip-path:
+        polygon(
+            0 0,
+            100% 0,
+            50% 100%
+        );
+
+    transform-origin: top;
+
+    transition:
+        transform 1.5s cubic-bezier(.2,.8,.2,1);
+
+    box-shadow:
+        0 15px 25px rgba(0,0,0,.35);
+}
+
+.envelope.open .envelope-flap {
+    transform: rotateX(180deg);
+}
+
+.envelope-front-text {
+    position: absolute;
+
+    top: 38px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    z-index: 10;
+
+    text-align: center;
+
+    color: #4a2d16;
+
+    letter-spacing: 3px;
+
+    font-size: 17px;
+}
+
+.envelope-recipient {
+    position: absolute;
+
+    top: 58%;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    text-align: center;
+
+    color: #402612;
+
+    font-size: 22px;
+
+    letter-spacing: 3px;
+}
+
+.envelope-letter {
+    position: absolute;
+
+    left: 6%;
+    top: 8%;
+
+    width: 88%;
+    height: 84%;
+
+    padding: 45px;
+
+    overflow: auto;
+
+    color: #3e2815;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(95,52,17,.12),
+            transparent 22%
+        ),
+        radial-gradient(
+            circle at 85% 75%,
+            rgba(95,52,17,.12),
+            transparent 25%
+        ),
+        #e2c88f;
+
+    box-shadow:
+        0 15px 30px rgba(0,0,0,.35);
+
+    transform:
+        translateY(105%);
+
+    opacity: 0;
+
+    transition:
+        transform 1.4s ease,
+        opacity .8s ease;
+
+    z-index: 6;
+}
+
+.envelope.open .envelope-letter {
+    transform: translateY(0);
+
+    opacity: 1;
+
+    transition-delay: .6s;
+}
+
+.envelope-letter h2 {
+    margin-top: 0;
+
+    text-align: center;
+
+    font-weight: normal;
+
+    letter-spacing: 4px;
+}
+
+.envelope-letter p {
+    line-height: 1.9;
+}
+
+.wax-seal {
+    position: absolute;
+
+    z-index: 12;
+
+    left: 50%;
+    bottom: 30px;
+
+    width: 82px;
+    height: 82px;
+
+    transform: translateX(-50%);
+
+    border-radius: 50%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    color: #e4b4b4;
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            #c84c4c,
+            #760909 60%,
+            #410303
+        );
+
+    border:
+        5px solid #4b0000;
+
+    box-shadow:
+        0 10px 20px rgba(0,0,0,.55),
+        inset 4px 4px 8px rgba(255,255,255,.1);
+
+    transition:
+        transform .5s,
+        opacity .5s;
+}
+
+.envelope.open .wax-seal {
+    transform:
+        translateX(-50%)
+        scale(.7)
+        rotate(15deg);
+
+    opacity: .25;
+}
+
+.letter-button {
+    display: block;
+
+    margin: 50px auto 0;
+}
+
+/* =========================================================
+   SEPARADOR
+========================================================= */
+
+.section-transition {
+    height: 180px;
+
+    position: relative;
+}
+
+.section-transition::before {
+    content: "✦";
+
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    transform: translate(-50%,-50%);
+
+    color: var(--gold);
+
+    font-size: 22px;
+
+    text-shadow:
+        0 0 20px rgba(201,169,92,.5);
+}
+
+/* =========================================================
+   MAPA
+========================================================= */
+
+#mapSection {
+    min-height: 120vh;
+
+    position: relative;
+
+    z-index: 5;
+
+    padding: 100px 20px;
+}
+
+.map-wrapper {
+    width: min(1150px, 95vw);
+
+    margin: auto;
+
+    perspective: 1800px;
+}
+
+.map {
+    position: relative;
+
+    min-height: 1000px;
+
+    padding:
+        85px
+        clamp(30px,7vw,100px);
+
+    color: var(--ink);
+
+    background:
+        radial-gradient(
+            ellipse at 20% 25%,
+            rgba(89,51,18,.2),
+            transparent 25%
+        ),
+        radial-gradient(
+            ellipse at 80% 70%,
+            rgba(89,51,18,.18),
+            transparent 30%
+        ),
+        repeating-linear-gradient(
+            0deg,
+            rgba(90,50,15,.025) 0px,
+            rgba(90,50,15,.025) 1px,
+            transparent 1px,
+            transparent 4px
+        ),
+        linear-gradient(
+            120deg,
+            #b99155,
+            #e1c78d 35%,
+            #c39b5f 75%,
+            #a87b43
+        );
+
+    border:
+        13px solid #5a391d;
+
+    box-shadow:
+        0 50px 100px rgba(0,0,0,.8),
+        inset 0 0 100px rgba(68,37,12,.35);
+
+    transform:
+        rotateX(7deg);
+
+    transition:
+        transform 1s ease;
+}
+
+.map:hover {
+    transform:
+        rotateX(1deg)
+        rotateY(-1deg);
+}
+
+.map::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 27px;
+
+    border:
+        1px solid rgba(73,43,17,.5);
+
+    pointer-events: none;
+}
+
+.map::after {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            105deg,
+            transparent 35%,
+            rgba(255,242,178,.3) 48%,
+            transparent 61%
+        );
+
+    background-size: 250% 100%;
+
+    animation:
+        mapLight 8s ease-in-out infinite;
+
+    mix-blend-mode: screen;
+}
+
+@keyframes mapLight {
+
+    0%,50% {
+        background-position: 200% 0;
+    }
+
+    80%,100% {
+        background-position: -50% 0;
+    }
+}
+
+.map-heading {
+    position: relative;
+
+    z-index: 2;
+
+    text-align: center;
+}
+
+.map-heading h1 {
+    margin: 0;
+
+    color: #553216;
+
+    font-size: clamp(38px,7vw,72px);
+
+    font-weight: normal;
+
+    letter-spacing: 5px;
+
+    text-shadow:
+        1px 1px #ecd19b;
+}
+
+.map-heading p {
+    margin-top: 15px;
+
+    color: #674523;
+
+    font-style: italic;
+}
+
+.map-ornament {
+    width: 280px;
+
+    max-width: 80%;
+
+    height: 1px;
+
+    margin: 30px auto;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            #694521,
+            transparent
+        );
+}
+
+/* =========================================================
+   CAMINOS DEL MAPA
+========================================================= */
+
+.map-line {
+    position: absolute;
+
+    height: 1px;
+
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(77,45,17,.7),
+            transparent
+        );
+
+    transform-origin: left center;
+
+    opacity: .65;
+}
+
+.map-line.one {
+    width: 42%;
+    top: 32%;
+    left: 9%;
+    transform: rotate(18deg);
+}
+
+.map-line.two {
+    width: 38%;
+    top: 47%;
+    right: 8%;
+    transform: rotate(-25deg);
+}
+
+.map-line.three {
+    width: 33%;
+    top: 67%;
+    left: 15%;
+    transform: rotate(-8deg);
+}
+
+.map-line.four {
+    width: 28%;
+    top: 77%;
+    right: 20%;
+    transform: rotate(28deg);
+}
+
+.map-place {
+    position: absolute;
+
+    color: #523217;
+
+    font-size: 13px;
+
+    opacity: .7;
+
+    transform: rotate(-3deg);
+}
+
+.place-one {
+    top: 36%;
+    left: 18%;
+}
+
+.place-two {
+    top: 51%;
+    right: 17%;
+}
+
+.place-three {
+    top: 70%;
+    left: 26%;
+}
+
+.place-four {
+    top: 78%;
+    right: 25%;
+}
+
+/* =========================================================
+   TINTA INVISIBLE
+========================================================= */
+
+.invisible-message {
+    position: relative;
+
+    z-index: 3;
+
+    max-width: 760px;
+
+    margin: 100px auto;
+
+    padding: 35px;
+
+    text-align: center;
+
+    border:
+        1px dashed rgba(73,43,17,.4);
+
+    background:
+        rgba(255,230,168,.08);
+
+    color: transparent;
+
+    cursor: pointer;
+
+    transition:
+        color 1s ease,
+        background 1s ease,
+        box-shadow 1s ease;
+}
+
+.invisible-message small {
+    display: block;
+
+    margin-bottom: 15px;
+
+    color: #795735;
+
+    font-size: 11px;
+
+    text-transform: uppercase;
+
+    letter-spacing: 3px;
+}
+
+.invisible-message.revealed,
+.invisible-message:hover {
+    color: #482911;
+
+    background:
+        rgba(255,229,158,.22);
+
+    box-shadow:
+        0 0 35px rgba(114,75,24,.18);
+}
+
+/* =========================================================
+   DETALLES DEL MAPA
+========================================================= */
+
+.map-discovery {
+    position: relative;
+
+    z-index: 3;
+
+    max-width: 850px;
+
+    margin: 100px auto;
+
+    text-align: center;
+}
+
+.discovery-title {
+    font-size: 25px;
+
+    color: #5d391b;
+
+    font-style: italic;
+}
+
+.discovery-text {
+    line-height: 2;
+
+    color: #664521;
+}
+
+/* =========================================================
+   OBJETOS MÁGICOS ELEGANTES
+========================================================= */
+
+.artifacts {
+    display: flex;
+
+    justify-content: center;
+
+    gap: 35px;
+
+    flex-wrap: wrap;
+
+    margin: 80px auto;
+
+    position: relative;
+
+    z-index: 3;
+}
+
+.artifact {
+    width: 120px;
+    height: 120px;
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border:
+        1px solid rgba(76,45,18,.35);
+
+    background:
+        rgba(255,224,157,.08);
+
+    color: #563419;
+
+    cursor: pointer;
+
+    transition:
+        transform .5s ease,
+        box-shadow .5s ease,
+        background .5s ease;
+}
+
+.artifact:hover {
+    transform:
+        translateY(-12px)
+        rotate(-2deg);
+
+    background:
+        rgba(255,228,165,.25);
+
+    box-shadow:
+        0 15px 30px rgba(75,43,16,.2);
+}
+
+.artifact-symbol {
+    font-size: 32px;
+
+    font-family:
+        Georgia,
+        serif;
+}
+
+.artifact-label {
+    position: absolute;
+
+    bottom: -28px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    font-size: 11px;
+
+    white-space: nowrap;
+
+    color: #694722;
+}
+
+/* =========================================================
+   SOMBRERO
+========================================================= */
+
+#sortingSection {
+    min-height: 110vh;
+
+    position: relative;
+
+    z-index: 5;
+
+    padding:
+        160px 20px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    background:
+        radial-gradient(
+            ellipse at center,
+            rgba(91,63,37,.18),
+            transparent 55%
+        );
+}
+
+.sorting-inner {
+    width: min(900px,95vw);
+
+    text-align: center;
+
+    opacity: .25;
+
+    transform: translateY(40px) scale(.96);
+
+    transition:
+        opacity 1.5s ease,
+        transform 1.5s ease;
+}
+
+#sortingSection.active .sorting-inner {
+    opacity: 1;
+
+    transform:
+        translateY(0)
+        scale(1);
+}
+
+.sorting-kicker {
+    color: #9e8755;
+
+    text-transform: uppercase;
+
+    letter-spacing: 5px;
+
+    font-size: 11px;
+}
+
+.sorting-title {
+    margin: 18px 0 35px;
+
+    font-size: clamp(38px,7vw,65px);
+
+    font-weight: normal;
+
+    color: #e2cf98;
+
+    text-shadow:
+        0 0 25px rgba(201,169,92,.25);
+}
+
+.hat-container {
+    width: 280px;
+    height: 310px;
+
+    margin: auto;
+
+    perspective: 1000px;
+}
+
+.hat {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    filter:
+        drop-shadow(0 25px 25px rgba(0,0,0,.7));
+
+    transition:
+        transform 1s ease;
+}
+
+#sortingSection.active .hat {
+    animation:
+        hatFloat 4s ease-in-out infinite;
+}
+
+@keyframes hatFloat {
+
+    0%,100% {
+        transform:
+            translateY(0)
+            rotateY(-3deg);
+    }
+
+    50% {
+        transform:
+            translateY(-15px)
+            rotateY(5deg);
+    }
+}
+
+.hat-dialogue {
+    min-height: 95px;
+
+    max-width: 750px;
+
+    margin: 35px auto;
+
+    color: #d7cba9;
+
+    font-size: 20px;
+
+    line-height: 1.8;
+}
+
+.type-cursor {
+    animation:
+        cursorBlink .8s infinite;
+}
+
+@keyframes cursorBlink {
+
+    50% {
+        opacity: 0;
+    }
+}
+
+/* =========================================================
+   CASAS
+========================================================= */
+
+.houses {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: stretch;
+
+    gap: 22px;
+
+    flex-wrap: wrap;
+
+    margin: 60px auto;
+
+    max-width: 900px;
+}
+
+.house {
+    width: 145px;
+
+    padding: 20px 15px;
+
+    border:
+        1px solid rgba(201,169,92,.15);
+
+    background:
+        rgba(255,255,255,.018);
+
+    opacity: .25;
+
+    transition:
+        transform .6s ease,
+        opacity .6s ease,
+        border-color .6s ease,
+        box-shadow .6s ease;
+}
+
+.house img {
+    width: 95px;
+    height: 95px;
+
+    object-fit: contain;
+}
+
+.house-name {
+    margin-top: 15px;
+
+    color: #bdb19b;
+
+    font-size: 12px;
+
+    letter-spacing: 2px;
+}
+
+.house.active {
+    opacity: 1;
+
+    border-color: var(--house-secondary);
+
+    box-shadow:
+        0 0 35px var(--house-glow);
+
+    transform:
+        translateY(-8px)
+        scale(1.12);
+}
+
+.house-result {
+    max-width: 700px;
+
+    margin: 50px auto 0;
+
+    padding: 40px;
+
+    border:
+        1px solid var(--house-secondary);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,.025),
+            rgba(255,255,255,.005)
+        );
+
+    opacity: 0;
+
+    transform: translateY(30px);
+
+    transition:
+        opacity 1s ease,
+        transform 1s ease;
+}
+
+.house-result.visible {
+    opacity: 1;
+
+    transform: translateY(0);
+}
+
+.house-result h2 {
+    margin-top: 0;
+
+    color: var(--house-secondary);
+
+    letter-spacing: 4px;
+}
+
+.house-result p {
+    color: #aaa;
+
+    line-height: 1.9;
+}
+
+/* =========================================================
+   PATRONUS
+========================================================= */
+
+#patronusSection {
+    min-height: 110vh;
+
+    position: relative;
+
+    z-index: 5;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding: 120px 20px;
+
+    text-align: center;
+
+    background:
+        radial-gradient(
+            circle at center,
+            rgba(216,192,126,.08),
+            transparent 45%
+        );
+}
+
+.patronus-inner {
+    width: min(850px,95vw);
+}
+
+.patronus-kicker {
+    color: #9e8755;
+
+    text-transform: uppercase;
+
+    letter-spacing: 5px;
+
+    font-size: 11px;
+}
+
+.patronus-title {
+    margin: 18px 0;
+
+    font-size: clamp(40px,8vw,75px);
+
+    font-weight: normal;
+
+    color: #e8d8aa;
+}
+
+.lion-container {
+    width: 340px;
+    height: 270px;
+
+    max-width: 90vw;
+
+    margin: 50px auto;
+
+    position: relative;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+.lion-silhouette {
+    position: relative;
+
+    font-size: 150px;
+
+    filter:
+        grayscale(1)
+        brightness(2)
+        drop-shadow(0 0 10px #fff)
+        drop-shadow(0 0 30px #e7ca70);
+
+    opacity: 0;
+
+    transform:
+        scale(.7)
+        translateY(30px);
+
+    transition:
+        opacity 1.5s ease,
+        transform 1.5s ease;
+}
+
+#patronusSection.visible .lion-silhouette {
+    opacity: .9;
+
+    transform:
+        scale(1)
+        translateY(0);
+
+    animation:
+        patronusBreath 4s ease-in-out infinite;
+}
+
+@keyframes patronusBreath {
+
+    0%,100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.04);
+    }
+}
+
+.lion-particles {
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+}
+
+.lion-particle {
+    position: absolute;
+
+    width: 4px;
+    height: 4px;
+
+    border-radius: 50%;
+
+    background: #f5dfa0;
+
+    box-shadow:
+        0 0 10px #f5dfa0;
+
+    opacity: 0;
+
+    animation:
+        lionParticle 3s ease-in-out infinite;
+}
+
+@keyframes lionParticle {
+
+    0% {
+        opacity: 0;
+        transform: scale(.2);
+    }
+
+    50% {
+        opacity: .8;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-45px) scale(.2);
+    }
+}
+
+.patronus-name {
+    font-size: 25px;
+
+    color: #d6bf7d;
+
+    letter-spacing: 5px;
+}
+
+.patronus-description {
+    max-width: 700px;
+
+    margin: 25px auto;
+
+    color: #aaa;
+
+    line-height: 2;
+}
+
+/* =========================================================
+   HECHIZOS
+========================================================= */
+
+#spellsSection {
+    min-height: 100vh;
+
+    position: relative;
+
+    z-index: 5;
+
+    padding:
+        130px 20px;
+}
+
+.section-heading {
+    text-align: center;
+}
+
+.section-kicker {
+    color: #9e8755;
+
+    text-transform: uppercase;
+
+    letter-spacing: 5px;
+
+    font-size: 11px;
+}
+
+.section-heading h2 {
+    margin: 18px 0;
+
+    color: #e0cd96;
+
+    font-size: clamp(38px,7vw,65px);
+
+    font-weight: normal;
+}
+
+.section-heading p {
+    max-width: 600px;
+
+    margin: auto;
+
+    color: #999;
+
+    line-height: 1.8;
+}
+
+.spells {
+    width: min(1000px,95vw);
+
+    margin: 70px auto;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit,minmax(180px,1fr));
+
+    gap: 20px;
+}
+
+.spell {
+    min-height: 230px;
+
+    padding: 28px;
+
+    position: relative;
+
+    border:
+        1px solid rgba(201,169,92,.18);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.035),
+            rgba(255,255,255,.008)
+        );
+
+    cursor: pointer;
+
+    transition:
+        transform .5s ease,
+        border-color .5s ease,
+        box-shadow .5s ease;
+}
+
+.spell:hover,
+.spell.open {
+    transform: translateY(-10px);
+
+    border-color:
+        rgba(201,169,92,.65);
+
+    box-shadow:
+        0 20px 45px rgba(0,0,0,.35);
+}
+
+.spell-number {
+    color: #806d48;
+
+    font-size: 11px;
+
+    letter-spacing: 3px;
+}
+
+.spell h3 {
+    margin: 25px 0 15px;
+
+    color: #d8c58e;
+
+    font-weight: normal;
+
+    letter-spacing: 2px;
+}
+
+.spell p {
+    color: #85817b;
+
+    line-height: 1.7;
+
+    font-size: 14px;
+
+    transition: color .4s ease;
+}
+
+.spell.open p {
+    color: #c7c0b4;
+}
+
+/* =========================================================
+   TARTA
+========================================================= */
+
+#cakeSection {
+    min-height: 100vh;
+
+    position: relative;
+
+    z-index: 5;
+
+    padding:
+        130px 20px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+.cake-inner {
+    width: min(900px,95vw);
+
+    text-align: center;
+}
+
+.cake-frame {
+    margin: 55px auto 30px;
+
+    padding: 15px;
+
+    width: min(750px,95vw);
+
+    background:
+        linear-gradient(
+            145deg,
+            #4b2d18,
+            #1b1009
+        );
+
+    border:
+        1px solid #96743d;
+
+    box-shadow:
+        0 35px 70px rgba(0,0,0,.7);
+
+    transform:
+        perspective(1200px)
+        rotateX(2deg);
+
+    transition:
+        transform .7s ease;
+}
+
+.cake-frame:hover {
+    transform:
+        perspective(1200px)
+        rotateX(0deg)
+        rotateY(-2deg)
+        translateY(-8px);
+}
+
+.cake-image {
+    display: block;
+
+    width: 100%;
+
+    max-height: 480px;
+
+    object-fit: contain;
+
+    border:
+        5px solid #6c4422;
+
+    filter:
+        sepia(.12)
+        contrast(1.03);
+}
+
+.cake-caption {
+    margin-top: 30px;
+
+    color: #d5bd7f;
+
+    font-size: 24px;
+
+    letter-spacing: 3px;
+}
+
+.cake-description {
+    max-width: 650px;
+
+    margin: 20px auto;
+
+    color: #999;
+
+    line-height: 1.9;
+}
+
+/* =========================================================
+   CARTA FINAL
+========================================================= */
+
+#finalLetterSection {
+    min-height: 100vh;
+
+    position: relative;
+
+    z-index: 5;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    padding:
+        130px 20px;
+}
+
+.final-paper {
+    width: min(780px,95vw);
+
+    position: relative;
+
+    padding:
+        clamp(45px,7vw,75px);
+
+    color: #3e2815;
+
+    background:
+        radial-gradient(
+            circle at 20% 20%,
+            rgba(94,51,15,.12),
+            transparent 25%
+        ),
+        radial-gradient(
+            circle at 80% 80%,
+            rgba(94,51,15,.12),
+            transparent 30%
+        ),
+        #ddc38a;
+
+    box-shadow:
+        0 40px 80px rgba(0,0,0,.7);
+
+    transform:
+        rotate(-.7deg);
+}
+
+.final-paper::before {
+    content: "";
+
+    position: absolute;
+
+    inset: 18px;
+
+    border:
+        1px solid rgba(73,43,17,.4);
+
+    pointer-events: none;
+}
+
+.final-paper-content {
+    position: relative;
+
+    z-index: 2;
+
+    line-height: 2;
+
+    font-size: 17px;
+}
+
+.final-paper-content h2 {
+    text-align: center;
+
+    font-weight: normal;
+
+    letter-spacing: 5px;
+}
+
+.final-paper-content p {
+    margin: 22px 0;
+}
+
+/* =========================================================
+   FINAL
+========================================================= */
+
+#finalSection {
+    min-height: 100vh;
+
+    position: relative;
+
+    z-index: 5;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    padding: 100px 20px;
+}
+
+.final-seal {
+    width: 180px;
+    height: 180px;
+
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 50%;
+
+    color: #e5b9b9;
+
+    font-size: 21px;
+
+    letter-spacing: 2px;
+
+    background:
+        radial-gradient(
+            circle at 30% 25%,
+            #ca4e4e,
+            #790909 60%,
+            #400202
+        );
+
+    border:
+        10px solid #4b0000;
+
+    box-shadow:
+        0 30px 50px rgba(0,0,0,.7),
+        inset 5px 6px 10px rgba(255,255,255,.12);
+
+    animation:
+        finalSeal 1.5s ease,
+        sealGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes finalSeal {
+
+    from {
+        opacity: 0;
+
+        transform:
+            translateY(-250px)
+            rotate(60deg)
+            scale(.7);
+    }
+
+    to {
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            rotate(0)
+            scale(1);
+    }
+}
+
+@keyframes sealGlow {
+
+    from {
+        box-shadow:
+            0 30px 50px rgba(0,0,0,.7),
+            0 0 5px rgba(255,0,0,.05);
+    }
+
+    to {
+        box-shadow:
+            0 30px 50px rgba(0,0,0,.7),
+            0 0 30px rgba(255,0,0,.2);
+    }
+}
+
+.final-title {
+    margin-top: 60px;
+
+    color: #dfca8e;
+
+    font-size: clamp(40px,8vw,85px);
+
+    font-weight: normal;
+
+    letter-spacing: 3px;
+
+    text-shadow:
+        0 0 25px rgba(201,169,92,.3);
+}
+
+.final-subtitle {
+    max-width: 600px;
+
+    color: #8f8a83;
+
+    line-height: 1.8;
+
+    font-style: italic;
+}
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+footer {
+    position: relative;
+
+    z-index: 5;
+
+    padding: 40px 20px;
+
+    text-align: center;
+
+    color: #5f584f;
+
+    font-size: 11px;
+
+    letter-spacing: 2px;
+}
+
+/* =========================================================
+   SPARK
+========================================================= */
+
+.spark {
+    position: fixed;
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: #f3d477;
+
+    box-shadow:
+        0 0 12px #f3d477,
+        0 0 25px rgba(243,212,119,.6);
+
+    pointer-events: none;
+
+    z-index: 20000;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media(max-width: 700px) {
+
+    .intro-title {
+        letter-spacing: 4px;
+    }
+
+    .envelope {
+        height: 320px;
+    }
+
+    .envelope-letter {
+        padding: 25px;
+
+        font-size: 13px;
+    }
+
+    .map {
+        min-height: 900px;
+
+        padding:
+            70px 25px;
+    }
+
+    .map-place {
+        font-size: 10px;
+    }
+
+    .artifact {
+        width: 95px;
+        height: 95px;
+    }
+
+    .house {
+        width: 125px;
+    }
+
+    .hat-container {
+        width: 230px;
+        height: 260px;
+    }
+
+    .lion-container {
+        height: 220px;
+    }
+
+    .lion-silhouette {
+        font-size: 120px;
+    }
+
+    .final-paper-content {
+        font-size: 15px;
+    }
+}
+
+/* =========================================================
+   REDUCIR ANIMACIONES
+========================================================= */
+
+@media(prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<!-- ======================================================
+     INTRO
+====================================================== -->
+
+<section id="intro">
+
+    <div class="intro-content">
+
+        <div class="intro-small">
+            Una carta ha llegado
+        </div>
+
+        <h1 class="intro-title">
+            HOGWARTS
+        </h1>
+
+        <div class="intro-line"></div>
+
+        <div class="intro-name">
+            AMANDA
+        </div>
+
+        <p class="intro-description">
+            Algunas sorpresas se abren con las manos.
+            Esta necesita un poco de magia.
+        </p>
+
+        <button
+            class="gold-button"
+            id="beginButton">
+
+            COMENZAR LA MAGIA
+
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     CIELO
+====================================================== -->
+
+<div id="sky"></div>
+
+
+<!-- ======================================================
+     VELAS
+====================================================== -->
+
+<div id="floatingCandles"></div>
+
+
+<!-- ======================================================
+     POLVO
+====================================================== -->
+
+<div id="dust"></div>
+
+
+<!-- ======================================================
+     CARTA
+====================================================== -->
+
+<section id="letterScene">
+
+    <div class="envelope-wrapper">
+
+        <div
+            class="envelope"
+            id="envelope">
+
+            <div class="envelope-base"></div>
+
+            <div class="envelope-letter">
+
+                <h2>
+                    Querida Amanda
+                </h2>
+
+                <p id="openingLetter">
+                    Hay personas que llegan a nuestra vida
+                    y, sin darse cuenta, consiguen hacerla
+                    un poquito más especial.
+                </p>
+
+                <p>
+                    Hoy es uno de esos días que merece
+                    ser recordado.
+                </p>
+
+                <p>
+                    Por eso esta carta no trae solamente
+                    palabras...
+                </p>
+
+                <p>
+                    trae una pequeña aventura.
+                </p>
+
+            </div>
+
+            <div class="envelope-flap">
+
+                <div class="envelope-front-text">
+
+                    HOGWARTS
+                    <br>
+                    SCHOOL OF WITCHCRAFT
+                    <br>
+                    AND WIZARDRY
+
+                </div>
+
+            </div>
+
+            <div class="envelope-recipient">
+
+                PARA
+
+                <br><br>
+
+                AMANDA
+
+            </div>
+
+            <div class="wax-seal">
+                ✦
+            </div>
+
+        </div>
+
+
+        <button
+            class="gold-button letter-button"
+            id="openLetterButton">
+
+            ABRIR LA CARTA
+
+        </button>
+
+    </div>
+
+</section>
+
+
+<div class="section-transition"></div>
+
+
+<!-- ======================================================
+     MAPA
+====================================================== -->
+
+<section id="mapSection">
+
+    <div class="map-wrapper">
+
+        <div class="map">
+
+            <div class="map-line one"></div>
+            <div class="map-line two"></div>
+            <div class="map-line three"></div>
+            <div class="map-line four"></div>
+
+            <div class="map-place place-one">
+                El Gran Comedor
+            </div>
+
+            <div class="map-place place-two">
+                Torre de Astronomía
+            </div>
+
+            <div class="map-place place-three">
+                Biblioteca
+            </div>
+
+            <div class="map-place place-four">
+                Sala de los Menesteres
+            </div>
+
+
+            <div class="map-heading">
+
+                <h1>
+                    EL MAPA DEL MERODEADOR
+                </h1>
+
+                <div class="map-ornament"></div>
+
+                <p>
+                    Un mapa para descubrir aquello
+                    que normalmente permanece oculto.
+                </p>
+
+            </div>
+
+
+            <!-- TINTA INVISIBLE -->
+
+            <div
+                class="invisible-message">
+
+                <small>
+                    Tinta invisible · toca para revelar
+                </small>
+
+                A veces las mejores aventuras
+                comienzan cuando uno simplemente
+                decide seguir caminando.
+
+            </div>
+
+
+            <!-- OBJETOS -->
+
+            <div class="artifacts">
+
+                <div class="artifact">
+                    <div class="artifact-symbol">✦</div>
+                    <div class="artifact-label">
+                        La magia
+                    </div>
+                </div>
+
+                <div class="artifact">
+                    <div class="artifact-symbol">♢</div>
+                    <div class="artifact-label">
+                        El secreto
+                    </div>
+                </div>
+
+                <div class="artifact">
+                    <div class="artifact-symbol">☾</div>
+                    <div class="artifact-label">
+                        La noche
+                    </div>
+                </div>
+
+                <div class="artifact">
+                    <div class="artifact-symbol">⚡</div>
+                    <div class="artifact-label">
+                        El hechizo
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- SEGUNDO MENSAJE -->
+
+            <div
+                class="invisible-message">
+
+                <small>
+                    Hay algo escrito aquí...
+                </small>
+
+                Amanda, que nunca te falten motivos
+                para sonreír, personas con quienes
+                compartirlos y aventuras que recordar.
+
+            </div>
+
+
+            <div class="map-discovery">
+
+                <div class="discovery-title">
+                    Juro solemnemente que no traigo
+                    nada bueno...
+                </div>
+
+                <div class="map-ornament"></div>
+
+                <p class="discovery-text">
+                    El mapa continúa revelando sus secretos
+                    mientras avanzas.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<div class="section-transition"></div>
+
+
+<!-- ======================================================
+     SOMBRERO
+====================================================== -->
+
+<section id="sortingSection">
+
+    <div class="sorting-inner">
+
+        <div class="sorting-kicker">
+            La siguiente decisión no depende del mapa
+        </div>
+
+        <h1 class="sorting-title">
+            EL SOMBRERO SELECCIONADOR
+        </h1>
+
+        <div class="hat-container">
+
+            <img
+                class="hat"
+                src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Talking_Wizard_Hat_of_Harry_Potter_world_in_Great_Hall_in_Hogwarts_Legacy.jpg"
+                alt="Sombrero Seleccionador">
+
+        </div>
+
+
+        <div
+            class="hat-dialogue"
+            id="hatDialogue">
+
+            El Sombrero está esperando a Amanda...
+
+        </div>
+
+
+        <button
+            class="gold-button"
+            id="sortingButton"
+            style="display:none;">
+
+            DESCUBRIR MI CASA
+
+        </button>
+
+
+        <div class="houses">
+
+            <div
+                class="house"
+                data-house="gryffindor">
+
+                <img
+                    src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Blason_Gryffondor.svg"
+                    alt="Gryffindor">
+
+                <div class="house-name">
+                    GRYFFINDOR
+                </div>
+
+            </div>
+
+
+            <div
+                class="house"
+                data-house="ravenclaw">
+
+                <img
+                    src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Blason_Serdaigle.svg"
+                    alt="Ravenclaw">
+
+                <div class="house-name">
+                    RAVENCLAW
+                </div>
+
+            </div>
+
+
+            <div
+                class="house"
+                data-house="hufflepuff">
+
+                <img
+                    src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Coat_of_arms_Hufflepuff.svg"
+                    alt="Hufflepuff">
+
+                <div class="house-name">
+                    HUFFLEPUFF
+                </div>
+
+            </div>
+
+
+            <div
+                class="house"
+                data-house="slytherin">
+
+                <img
+                    src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Blason_Serpentard.svg"
+                    alt="Slytherin">
+
+                <div class="house-name">
+                    SLYTHERIN
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div
+            class="house-result"
+            id="houseResult">
+
+            <h2 id="houseTitle"></h2>
+
+            <p id="houseDescription"></p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     PATRONUS
+====================================================== -->
+
+<section id="patronusSection">
+
+    <div class="patronus-inner">
+
+        <div class="patronus-kicker">
+            Una criatura te acompaña
+        </div>
+
+        <h1 class="patronus-title">
+            TU PATRONUS
+        </h1>
+
+
+        <div class="lion-container">
+
+            <div class="lion-particles" id="lionParticles"></div>
+
+            <div class="lion-silhouette">
+                🦁
+            </div>
+
+        </div>
+
+
+        <div class="patronus-name">
+            LEÓN
+        </div>
+
+
+        <p class="patronus-description">
+
+            Tu Patronus toma la forma de un león.
+
+            <br><br>
+
+            Representa la fortaleza para seguir adelante,
+            el valor para enfrentarse a lo difícil
+            y la capacidad de proteger aquello que
+            realmente importa.
+
+            <br><br>
+
+            Porque la verdadera fuerza no siempre hace
+            ruido. A veces simplemente permanece ahí,
+            esperando el momento adecuado para aparecer.
+
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     HECHIZOS
+====================================================== -->
+
+<section id="spellsSection">
+
+    <div class="section-heading">
+
+        <div class="section-kicker">
+            Cinco pequeños encantamientos
+        </div>
+
+        <h2>
+            HECHIZOS DE AMISTAD
+        </h2>
+
+        <p>
+            Cada uno guarda un pequeño significado.
+            Toca las cartas para descubrirlos.
+        </p>
+
+    </div>
+
+
+    <div class="spells">
+
+        <div class="spell">
+
+            <div class="spell-number">
+                I
+            </div>
+
+            <h3>
+                LUMOS
+            </h3>
+
+            <p>
+                Para iluminar los días difíciles
+                y recordar que siempre puede
+                aparecer una pequeña luz.
+            </p>
+
+        </div>
+
+
+        <div class="spell">
+
+            <div class="spell-number">
+                II
+            </div>
+
+            <h3>
+                PROTEGO
+            </h3>
+
+            <p>
+                Para proteger la confianza,
+                las conversaciones y todas esas
+                cosas que hacen especial una amistad.
+            </p>
+
+        </div>
+
+
+        <div class="spell">
+
+            <div class="spell-number">
+                III
+            </div>
+
+            <h3>
+                EXPECTO PATRONUM
+            </h3>
+
+            <p>
+                Para recordar los momentos felices
+                cuando un día no sea tan bueno.
+            </p>
+
+        </div>
+
+
+        <div class="spell">
+
+            <div class="spell-number">
+                IV
+            </div>
+
+            <h3>
+                ACCIO
+            </h3>
+
+            <p>
+                Para convocar aventuras,
+                risas y recuerdos que todavía
+                están esperando ser creados.
+            </p>
+
+        </div>
+
+
+        <div class="spell">
+
+            <div class="spell-number">
+                V
+            </div>
+
+            <h3>
+                AMICITIA
+            </h3>
+
+            <p>
+                Un hechizo inventado para esta ocasión:
+                para todas aquellas amistades que
+                merecen un poco de magia.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     TARTA
+====================================================== -->
+
+<section id="cakeSection">
+
+    <div class="cake-inner">
+
+        <div class="section-kicker">
+            Una última sorpresa
+        </div>
+
+        <h2 class="section-heading" style="
+            margin-top:18px;
+            color:#e0cd96;
+            font-size:clamp(38px,7vw,65px);
+            font-weight:normal;
+        ">
+            HAPPEE BIRTHDAE
+        </h2>
+
+
+        <div class="cake-frame">
+
+            <img
+                class="cake-image"
+                src="http://esquinasdobladas.com/wp-content/uploads/2016/12/hagridbirthdaycake.jpg"
+                alt="Tarta de cumpleaños de Hagrid">
+
+        </div>
+
+
+        <div class="cake-caption">
+            PARA AMANDA
+        </div>
+
+
+        <p class="cake-description">
+
+            Porque ningún cumpleaños mágico estaría completo
+            sin una tarta que parezca haber salido
+            directamente de una aventura.
+
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     CARTA FINAL
+====================================================== -->
+
+<section id="finalLetterSection">
+
+    <div class="final-paper">
+
+        <div class="final-paper-content">
+
+            <h2>
+                QUERIDA AMANDA
+            </h2>
+
+
+            <p>
+                Si llegaste hasta aquí, significa que
+                recorriste todo el mapa.
+            </p>
+
+
+            <p>
+                Abriste una carta que apareció sin avisar,
+                descubriste secretos escondidos entre la tinta,
+                escuchaste al Sombrero y encontraste tu casa.
+            </p>
+
+
+            <p>
+                Pero entre toda esta magia hay algo
+                mucho más importante.
+            </p>
+
+
+            <p>
+                Los recuerdos.
+            </p>
+
+
+            <p>
+                Las risas.
+            </p>
+
+
+            <p>
+                Las conversaciones inesperadas.
+            </p>
+
+
+            <p>
+                Los momentos que no planeamos
+                y terminaron siendo los que más recordamos.
+            </p>
+
+
+            <p>
+                Gracias por ser una de esas personas
+                que hacen que la vida se sienta
+                un poquito más especial.
+            </p>
+
+
+            <p>
+                Espero que este nuevo año de tu vida
+                esté lleno de aventuras, sueños,
+                personas bonitas y momentos que
+                algún día podamos recordar con una sonrisa.
+            </p>
+
+
+            <p>
+                Feliz cumpleaños, Amanda.
+            </p>
+
+
+            <p style="text-align:center; font-size:23px;">
+                Que nunca te falte magia.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ======================================================
+     FINAL
+====================================================== -->
+
+<section id="finalSection">
+
+    <div class="final-seal">
+
+        HOGWARTS
+        <br>
+        ✦
+        <br>
+        AMANDA
+
+    </div>
+
+
+    <h1 class="final-title">
+        ¡TRAVESURA REALIZADA!
+    </h1>
+
+
+    <p class="final-subtitle">
+
+        El mapa puede cerrarse...
+        <br>
+        pero la magia de esta aventura
+        se queda contigo.
+
+    </p>
+
+</section>
+
+
+<footer>
+
+    ✦ EL MAPA DEL MERODEADOR ✦
+
+</footer>
+
+
+<script>
+
+/* =========================================================
+   ELEMENTOS
+========================================================= */
+
+const intro =
+    document.getElementById("intro");
+
+const beginButton =
+    document.getElementById("beginButton");
+
+const envelope =
+    document.getElementById("envelope");
+
+const openLetterButton =
+    document.getElementById("openLetterButton");
+
+const sortingSection =
+    document.getElementById("sortingSection");
+
+const sortingButton =
+    document.getElementById("sortingButton");
+
+const hatDialogue =
+    document.getElementById("hatDialogue");
+
+const houseResult =
+    document.getElementById("houseResult");
+
+const houseTitle =
+    document.getElementById("houseTitle");
+
+const houseDescription =
+    document.getElementById("houseDescription");
+
+const patronusSection =
+    document.getElementById("patronusSection");
+
+
+/* =========================================================
+   ESTRELLAS
+========================================================= */
+
+const sky =
+    document.getElementById("sky");
+
+for(let i = 0; i < 130; i++){
+
+    const star =
+        document.createElement("div");
+
+    star.className = "star";
+
+    star.style.left =
+        Math.random() * 100 + "%";
+
+    star.style.top =
+        Math.random() * 100 + "%";
+
+    star.style.setProperty(
+        "--duration",
+        (1.5 + Math.random() * 4) + "s"
+    );
+
+    sky.appendChild(star);
+}
+
+
+/* =========================================================
+   VELAS
+========================================================= */
+
+const candleLayer =
+    document.getElementById("floatingCandles");
+
+for(let i = 0; i < 16; i++){
+
+    const candle =
+        document.createElement("div");
+
+    candle.className =
+        "candle";
+
+    candle.style.left =
+        (3 + Math.random() * 94) + "%";
+
+    candle.style.top =
+        (3 + Math.random() * 75) + "%";
+
+    candle.style.opacity =
+        (.25 + Math.random() * .55);
+
+    candle.style.transform =
+        `scale(${.65 + Math.random() * .6})`;
+
+    candle.style.setProperty(
+        "--float",
+        (4 + Math.random() * 5) + "s"
+    );
+
+    candle.style.setProperty(
+        "--side",
+        (3 + Math.random() * 4) + "s"
+    );
+
+    const flame =
+        document.createElement("div");
+
+    flame.className =
+        "candle-flame";
+
+    const wick =
+        document.createElement("div");
+
+    wick.className =
+        "candle-wick";
+
+    candle.appendChild(flame);
+
+    candle.appendChild(wick);
+
+    candleLayer.appendChild(candle);
+}
+
+
+/* =========================================================
+   POLVO
+========================================================= */
+
+const dust =
+    document.getElementById("dust");
+
+for(let i = 0; i < 90; i++){
+
+    const particle =
+        document.createElement("div");
+
+    particle.className =
+        "dust-particle";
+
+    particle.style.left =
+        Math.random() * 100 + "%";
+
+    particle.style.setProperty(
+        "--x",
+        (Math.random() * 300 - 150) + "px"
+    );
+
+    particle.style.setProperty(
+        "--duration",
+        (6 + Math.random() * 10) + "s"
+    );
+
+    particle.style.animationDelay =
+        (-Math.random() * 12) + "s";
+
+    dust.appendChild(particle);
+}
+
+
+/* =========================================================
+   INICIO
+========================================================= */
+
+beginButton.addEventListener(
+    "click",
+    () => {
+
+        intro.classList.add("hidden");
+
+        setTimeout(() => {
+
+            document.getElementById(
+                "letterScene"
+            ).scrollIntoView({
+                behavior: "smooth"
+            });
+
+        }, 500);
+
+        magicSound();
+
+    }
+);
+
+
+/* =========================================================
+   CARTA
+========================================================= */
+
+openLetterButton.addEventListener(
+    "click",
+    () => {
+
+        envelope.classList.add("open");
+
+        openLetterButton.textContent =
+            "LA CARTA HA SIDO ABIERTA";
+
+        magicSound();
+
+        createMagicBurst(
+            window.innerWidth / 2,
+            window.innerHeight / 2
+        );
+
+    }
+);
+
+
+/* =========================================================
+   TINTA INVISIBLE
+========================================================= */
+
+document
+.querySelectorAll(".invisible-message")
+.forEach(message => {
+
+    message.addEventListener(
+        "click",
+        () => {
+
+            message.classList.add(
+                "revealed"
+            );
+
+            magicSound();
+
+        }
+    );
+
+});
+
+
+/* =========================================================
+   OBJETOS DEL MAPA
+========================================================= */
+
+document
+.querySelectorAll(".artifact")
+.forEach(artifact => {
+
+    artifact.addEventListener(
+        "click",
+        event => {
+
+            artifact.animate(
+                [
+                    {
+                        transform:
+                            "translateY(0)"
+                    },
+                    {
+                        transform:
+                            "translateY(-15px) rotate(-3deg) scale(1.05)"
+                    },
+                    {
+                        transform:
+                            "translateY(0)"
+                    }
+                ],
+                {
+                    duration: 650
+                }
+            );
+
+            createMagicBurst(
+                event.clientX,
+                event.clientY
+            );
+
+            magicSound();
+
+        }
+    );
+
+});
+
+
+/* =========================================================
+   INTERSECTION OBSERVER
+   SOMBRERO
+========================================================= */
+
+let sortingStarted =
+    false;
+
+const sortingObserver =
+    new IntersectionObserver(
+        entries => {
+
+            entries.forEach(entry => {
+
+                if(
+                    entry.isIntersecting &&
+                    entry.intersectionRatio >= .45
+                ){
+
+                    sortingSection.classList.add(
+                        "active"
+                    );
+
+                    if(!sortingStarted){
+
+                        sortingStarted = true;
+
+                        startHat();
+
+                    }
+
+                }
+
+            });
+
+        },
+        {
+            threshold: .45
+        }
+    );
+
+sortingObserver.observe(
+    sortingSection
+);
+
+
+/* =========================================================
+   SOMBRERO
+========================================================= */
+
+function startHat(){
+
+    const firstText =
+        "Hmmm... Difícil... Muy difícil, Amanda...";
+
+    typeWriter(
+        hatDialogue,
+        firstText,
+        65,
+        () => {
+
+            setTimeout(() => {
+
+                typeWriter(
+                    hatDialogue,
+
+                    "Puedo sentir valentía... lealtad... curiosidad... y una fuerza que no pasa desapercibida.",
+
+                    35,
+
+                    () => {
+
+                        setTimeout(() => {
+
+                            typeWriter(
+                                hatDialogue,
+
+                                "Pero todavía necesito pensar un poco más...",
+
+                                45,
+
+                                () => {
+
+                                    setTimeout(() => {
+
+                                        typeWriter(
+                                            hatDialogue,
+
+                                            "Sí... creo que ya sé dónde perteneces.",
+
+                                            55,
+
+                                            () => {
+
+                                                sortingButton.style.display =
+                                                    "inline-block";
+
+                                            }
+                                        );
+
+                                    },1200);
+
+                                }
+                            );
+
+                        },1000);
+
+                    }
+                );
+
+            },1200);
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   TYPEWRITER
+========================================================= */
+
+function typeWriter(
+    element,
+    text,
+    speed,
+    callback
+){
+
+    element.innerHTML = "";
+
+    let index = 0;
+
+    const textNode =
+        document.createTextNode("");
+
+    const cursor =
+        document.createElement("span");
+
+    cursor.className =
+        "type-cursor";
+
+    cursor.textContent =
+        "▌";
+
+    element.appendChild(
+        textNode
+    );
+
+    element.appendChild(
+        cursor
+    );
+
+    const timer =
+        setInterval(() => {
+
+            if(index < text.length){
+
+                textNode.nodeValue +=
+                    text.charAt(index);
+
+                index++;
+
+            }
+            else{
+
+                clearInterval(timer);
+
+                setTimeout(() => {
+
+                    cursor.remove();
+
+                    if(callback){
+                        callback();
+                    }
+
+                },300);
+
+            }
+
+        }, speed);
+
+}
+
+
+/* =========================================================
+   CASAS
+========================================================= */
+
+const houses = {
+
+    gryffindor: {
+
+        name:
+            "GRYFFINDOR",
+
+        primary:
+            "#7b1515",
+
+        secondary:
+            "#d4af37",
+
+        glow:
+            "rgba(212,175,55,.45)",
+
+        description:
+            "Valentía, coraje y corazón. Gryffindor representa a quienes se atreven a avanzar incluso cuando el camino no es sencillo."
+    },
+
+    ravenclaw: {
+
+        name:
+            "RAVENCLAW",
+
+        primary:
+            "#244f73",
+
+        secondary:
+            "#c7a951",
+
+        glow:
+            "rgba(91,164,211,.4)",
+
+        description:
+            "Inteligencia, creatividad y curiosidad. Ravenclaw representa a quienes encuentran belleza en descubrir, aprender y pensar de manera diferente."
+    },
+
+    hufflepuff: {
+
+        name:
+            "HUFFLEPUFF",
+
+        primary:
+            "#8f6e17",
+
+        secondary:
+            "#d8b84c",
+
+        glow:
+            "rgba(216,184,76,.4)",
+
+        description:
+            "Lealtad, paciencia y bondad. Hufflepuff representa a quienes valoran profundamente a las personas que tienen a su lado."
+    },
+
+    slytherin: {
+
+        name:
+            "SLYTHERIN",
+
+        primary:
+            "#165438",
+
+        secondary:
+            "#c8c8c8",
+
+        glow:
+            "rgba(73,212,148,.35)",
+
+        description:
+            "Determinación, astucia y ambición. Slytherin representa a quienes saben lo que quieren y tienen la fuerza para perseguirlo."
+    }
+
+};
+
+
+/* =========================================================
+   SELECCIONAR CASA
+========================================================= */
+
+sortingButton.addEventListener(
+    "click",
+    () => {
+
+        sortingButton.style.display =
+            "none";
+
+        const houseKeys =
+            Object.keys(houses);
+
+        const selected =
+            houseKeys[
+                Math.floor(
+                    Math.random() *
+                    houseKeys.length
+                )
+            ];
+
+        beginHouseSelection(
+            selected
+        );
+
+    }
+);
+
+
+/* =========================================================
+   ANIMACION CASA
+========================================================= */
+
+function beginHouseSelection(
+    selected
+){
+
+    const houseElements =
+        document.querySelectorAll(
+            ".house"
+        );
+
+    let index = 0;
+
+    let cycles = 0;
+
+    const totalCycles = 18;
+
+    const interval =
+        setInterval(() => {
+
+            houseElements.forEach(
+                house => {
+
+                    house.classList.remove(
+                        "active"
+                    );
+
+                }
+            );
+
+            houseElements[index]
+                .classList.add(
+                    "active"
+                );
+
+            index++;
+
+            if(
+                index >=
+                houseElements.length
+            ){
+
+                index = 0;
+
+                cycles++;
+
+            }
+
+            if(cycles >= totalCycles){
+
+                clearInterval(interval);
+
+                houseElements.forEach(
+                    house => {
+
+                        house.classList.remove(
+                            "active"
+                        );
+
+                    }
+                );
+
+                const winner =
+                    document.querySelector(
+                        `.house[data-house="${selected}"]`
+                    );
+
+                winner.classList.add(
+                    "active"
+                );
+
+                revealHouse(
+                    selected
+                );
+
+            }
+
+        },170);
+
+}
+
+
+/* =========================================================
+   REVELAR CASA
+========================================================= */
+
+function revealHouse(
+    selected
+){
+
+    const house =
+        houses[selected];
+
+    document.documentElement.style.setProperty(
+        "--house-primary",
+        house.primary
+    );
+
+    document.documentElement.style.setProperty(
+        "--house-secondary",
+        house.secondary
+    );
+
+    document.documentElement.style.setProperty(
+        "--house-glow",
+        house.glow
+    );
+
+    houseTitle.textContent =
+        "✦ " + house.name + " ✦";
+
+    houseDescription.textContent =
+        house.description;
+
+    houseResult.classList.add(
+        "visible"
+    );
+
+    typeWriter(
+        hatDialogue,
+
+        "¡Lo tengo! Amanda... perteneces a " +
+        house.name + ".",
+
+        60
+    );
+
+    createMagicBurst(
+        window.innerWidth / 2,
+        window.innerHeight / 2
+    );
+
+}
+
+
+/* =========================================================
+   PATRONUS OBSERVER
+========================================================= */
+
+const patronusObserver =
+    new IntersectionObserver(
+        entries => {
+
+            entries.forEach(entry => {
+
+                if(
+                    entry.isIntersecting &&
+                    entry.intersectionRatio > .3
+                ){
+
+                    patronusSection.classList.add(
+                        "visible"
+                    );
+
+                }
+
+            });
+
+        },
+        {
+            threshold: .3
+        }
+    );
+
+patronusObserver.observe(
+    patronusSection
+);
+
+
+/* =========================================================
+   PARTICULAS DEL LEON
+========================================================= */
+
+const lionParticles =
+    document.getElementById(
+        "lionParticles"
+    );
+
+for(let i = 0; i < 45; i++){
+
+    const particle =
+        document.createElement("div");
+
+    particle.className =
+        "lion-particle";
+
+    particle.style.left =
+        (15 + Math.random() * 70) + "%";
+
+    particle.style.top =
+        (20 + Math.random() * 60) + "%";
+
+    particle.style.animationDelay =
+        (Math.random() * 3) + "s";
+
+    lionParticles.appendChild(
+        particle
+    );
+
+}
+
+
+/* =========================================================
+   HECHIZOS
+========================================================= */
+
+document
+.querySelectorAll(".spell")
+.forEach(spell => {
+
+    spell.addEventListener(
+        "click",
+        event => {
+
+            spell.classList.toggle(
+                "open"
+            );
+
+            createMagicBurst(
+                event.clientX,
+                event.clientY
+            );
+
+            magicSound();
+
+        }
+    );
+
+});
+
+
+/* =========================================================
+   TARTA
+========================================================= */
+
+const cakeImage =
+    document.querySelector(
+        ".cake-image"
+    );
+
+cakeImage.addEventListener(
+    "click",
+    event => {
+
+        cakeImage.animate(
+            [
+                {
+                    transform:
+                        "scale(1)"
+                },
+                {
+                    transform:
+                        "scale(1.04)"
+                },
+                {
+                    transform:
+                        "scale(1)"
+                }
+            ],
+            {
+                duration:700
+            }
+        );
+
+        createMagicBurst(
+            event.clientX,
+            event.clientY
+        );
+
+        magicSound();
+
+    }
+);
+
+
+/* =========================================================
+   CHISPAS
+========================================================= */
+
+function createMagicBurst(
+    x,
+    y
+){
+
+    for(let i = 0; i < 22; i++){
+
+        const spark =
+            document.createElement(
+                "div"
+            );
+
+        spark.className =
+            "spark";
+
+        spark.style.left =
+            x + "px";
+
+        spark.style.top =
+            y + "px";
+
+        document.body.appendChild(
+            spark
+        );
+
+        const angle =
+            Math.random() *
+            Math.PI * 2;
+
+        const distance =
+            35 +
+            Math.random() * 120;
+
+        const dx =
+            Math.cos(angle) *
+            distance;
+
+        const dy =
+            Math.sin(angle) *
+            distance;
+
+        const animation =
+            spark.animate(
+                [
+                    {
+                        transform:
+                            "translate(0,0) scale(.5)",
+
+                        opacity:1
+                    },
+
+                    {
+                        transform:
+                            `translate(${dx}px,${dy}px) scale(1)`,
+
+                        opacity:0
+                    }
+                ],
+                {
+                    duration:
+                        500 +
+                        Math.random() * 500,
+
+                    easing:"ease-out"
+                }
+            );
+
+        animation.onfinish =
+            () => {
+
+                spark.remove();
+
+            };
+
+    }
+
+}
+
+
+/* =========================================================
+   SONIDO MÁGICO
+========================================================= */
+
+let audioContext = null;
+
+function getAudioContext(){
+
+    if(!audioContext){
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+    if(
+        audioContext.state ===
+        "suspended"
+    ){
+
+        audioContext.resume();
+
+    }
+
+    return audioContext;
+
+}
+
+
+function magicSound(){
+
+    try{
+
+        const ctx =
+            getAudioContext();
+
+        const oscillator =
+            ctx.createOscillator();
+
+        const gain =
+            ctx.createGain();
+
+        oscillator.type =
+            "sine";
+
+        oscillator.frequency.setValueAtTime(
+            440,
+            ctx.currentTime
+        );
+
+        oscillator.frequency.exponentialRampToValueAtTime(
+            880,
+            ctx.currentTime + .35
+        );
+
+        gain.gain.setValueAtTime(
+            .0001,
+            ctx.currentTime
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            .10,
+            ctx.currentTime + .04
+        );
+
+        gain.gain.exponentialRampToValueAtTime(
+            .0001,
+            ctx.currentTime + .5
+        );
+
+        oscillator.connect(
+            gain
+        );
+
+        gain.connect(
+            ctx.destination
+        );
+
+        oscillator.start();
+
+        oscillator.stop(
+            ctx.currentTime + .55
+        );
+
+    }
+    catch(error){
+
+        /*
+         El navegador puede bloquear
+         el audio. La experiencia
+         continúa normalmente.
+        */
+
+    }
+
+}
+
+
+/* =========================================================
+   MOVIMIENTO 3D DEL MAPA
+========================================================= */
+
+const map =
+    document.querySelector(
+        ".map"
+    );
+
+document.addEventListener(
+    "mousemove",
+    event => {
+
+        if(
+            window.innerWidth < 850
+        ){
+            return;
+        }
+
+        const x =
+            (event.clientX /
+            window.innerWidth) - .5;
+
+        const y =
+            (event.clientY /
+            window.innerHeight) - .5;
+
+        map.style.transform =
+            `
+            rotateX(${7 - y * 4}deg)
+            rotateY(${x * 3}deg)
+            `;
+
+    }
+);
+
+
+/* =========================================================
+   EFECTO DE SCROLL
+========================================================= */
+
+let lastScroll =
+    window.scrollY;
+
+window.addEventListener(
+    "scroll",
+    () => {
+
+        const current =
+            window.scrollY;
+
+        if(
+            Math.abs(
+                current -
+                lastScroll
+            ) > 180
+        ){
+
+            for(let i = 0; i < 4; i++){
+
+                createMagicBurst(
+                    Math.random() *
+                    window.innerWidth,
+
+                    Math.random() *
+                    window.innerHeight
+                );
+
+            }
+
+            lastScroll =
+                current;
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   PARALLAX SUAVE
+========================================================= */
+
+window.addEventListener(
+    "scroll",
+    () => {
+
+        const scroll =
+            window.scrollY;
+
+        const candles =
+            document.querySelectorAll(
+                ".candle"
+            );
+
+        candles.forEach(
+            (candle,index) => {
+
+                const speed =
+                    .01 +
+                    (index % 4) * .008;
+
+                candle.style.marginTop =
+                    -(scroll * speed) + "px";
+
+            }
+        );
+
+    }
+);
+
+</script>
+
+</body>
+</html>
